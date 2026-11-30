@@ -146,6 +146,12 @@ function draw() {
     for (let i = 0; i < virtualConsole.length; i++) {
       let y = consoleYStart + height - 50 - consoleYStart - i * 20;
       if (y > consoleYStart + 20) {
+        colorMode(RGB);
+        if (virtualConsole[i].includes("Failed")) {
+          fill(255, 0, 0);
+        } else {
+          fill(0);
+        }
         text(virtualConsole[i], stickXStart + 5, y - 10);
       }
     }
@@ -173,23 +179,21 @@ function logMove(p, addr) {
   let now = new Date();
 
   let time = `${now.getHours()}:${now.getMinutes()}:${now.getSeconds()}`;
-  if (saveCurrentRun.checked()) {
-    if (p) {
-      currentRun.push(`-${p.num}`);
-      virtualConsole.unshift(`${time}: Removed p${p.num} of size ${p.size} from addr ${p.addr}`);
+  if (p) {
+    saveCurrentRun.checked() ? currentRun.push(`-${p.num}`) : null;
+    virtualConsole.unshift(`${time}: Removed p${p.num} of size ${p.size} from addr ${p.addr}`);
+  } else {
+    saveCurrentRun.checked() ? currentRun.push(`+${size.value()}`) : null;
+    if (addr != -1) {
+      processes.push(new process(parseInt(size.value()), addr, numOfProcesses));
+      numOfProcesses += 1;
+      virtualConsole.unshift(`${time}: Added p${numOfProcesses} of size ${size.value()} to addr ${addr}`);
     } else {
-      currentRun.push(`+${size.value()}`);
-      if (addr != -1) {
-        processes.push(new process(parseInt(size.value()), addr, numOfProcesses));
-        numOfProcesses += 1;
-        virtualConsole.unshift(`${time}: Added p${numOfProcesses} of size ${size.value()} to addr ${addr}`);
-      } else {
-        virtualConsole.unshift(`${time}: Failed to add process of size ${size.value()}. Reason: too large`);
-      }
+      virtualConsole.unshift(`${time}: Failed to add process of size ${size.value()}. Reason: too large`);
     }
-    // console.log(currentRun);
-    currentRunBox.value(currentRun);
   }
+  // console.log(currentRun);
+  currentRunBox.value(currentRun);
 }
 
 function createProcess() {
