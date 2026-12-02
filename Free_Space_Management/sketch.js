@@ -5,6 +5,8 @@ let submitProcess, clearProcesses;
 let processes = [];
 let sizeLabel;
 
+let currentMemorySpaceSize;
+
 let m;
 let totalSize, createMemorySpaceButton, selectedAlgo, coalesceCheckbox;
 let saveSettingsButton;
@@ -24,6 +26,40 @@ let stepForwardButton;
 let currentStep = 0;
 
 let x;
+
+// the runs in the bank are saved by the user, and can be loaded and viewed
+// the user chooses a name to each run, and saves it in the bank
+// then in a dropdown, they can see the names of each saved run, and choose to load it as the current run
+let bank = {
+  example1: {
+    memorySize: 100,
+    savedRun: [
+      "+10",
+      "+10",
+      "+10",
+      "+10",
+      "-1",
+      "-2",
+      "+7",
+      "+7",
+      "+7",
+      "-5",
+      "-4",
+      "+5",
+      "+5",
+      "-7",
+      "-8",
+      "+10",
+      "+10",
+      "+10",
+      "+10",
+      "+10",
+      "+10",
+    ],
+  },
+};
+
+let bankLabel, bankDropdown;
 
 function setup() {
   createCanvas(windowWidth, windowHeight);
@@ -57,7 +93,11 @@ function setup() {
   createMemorySpaceButton = createButton("Good to go");
   createMemorySpaceButton.position(550, 50);
   // Call createProcess() when the button is pressed
-  createMemorySpaceButton.mousePressed(createMemorySpace);
+  createMemorySpaceButton.mousePressed(() => {
+    currentMemorySpaceSize = +totalSize.value();
+    setMemorySpaceSize(currentMemorySpaceSize);
+    moveDomElements();
+  });
 
   // ---------------------
   // ---------------------
@@ -74,7 +114,9 @@ function setup() {
   submitProcess = createButton("Add Process");
   submitProcess.position(-999, -999);
   // Call createProcess() when the button is pressed
-  submitProcess.mousePressed(createProcess);
+  submitProcess.mousePressed(() => {
+    createProcess(size.value());
+  });
 
   currentRunLabel = createP("Current Run: ");
   currentRunLabel.position(-999, -999);
@@ -82,29 +124,44 @@ function setup() {
   currentRunBox.position(-999, -999);
   currentRunBox.size(500);
 
-  clearProcesses = createButton("Start Over");
+  clearProcesses = createButton("Clear Processes");
   clearProcesses.position(-999, -999);
   clearProcesses.mousePressed(() => {
-    startOver(true);
+    resetMemorySpace();
+    setMemorySpaceSize(currentMemorySpaceSize);
   });
 
   stepThroughWithSavedRun = createButton("Use Saved Run");
   stepThroughWithSavedRun.position(-999, -999);
   stepThroughWithSavedRun.mousePressed(() => {
-    startOver(false);
     parseCurrentRunBox(); // this will save what the user typed into the current run variable, assuming no errors
+    resetMemorySpace();
+    setMemorySpaceSize(currentMemorySpaceSize);
+
+    // setting the save current run to be false since we don't want to track
+    // the current run if we just want to use it
     saveCurrentRun.remove();
     saveCurrentRun = createCheckbox("Save Current Run?", false);
-    saveCurrentRun.position(220, 50);
-    // console.log(saveCurrentRun.checked());
-
-    // saveCurrentRun.checked = false;
+    saveCurrentRun.position(400, 50);
   });
   stepForwardButton = createButton("Step Forward");
   stepForwardButton.position(-999, -999);
   stepForwardButton.mousePressed(() => {
     stepForward();
   });
+
+  bankLabel = createP("Saved Runs:");
+  bankLabel.position(-999, -999);
+  bankDropdown = createSelect();
+  bankDropdown.position(-999, -999);
+  bankDropdown.option("-- choose a run --");
+  bankDropdown.disable("-- choose an run --");
+  bankDropdown.selected("-- choose an run --");
+  for (const example in bank) {
+    bankDropdown.option(example);
+  }
+  // call this function when the item in the bankDropdown changes
+  bankDropdown.changed(loadRun);
 }
 
 let stickXStart = 50;
@@ -115,18 +172,29 @@ let memoryStickYStart = 300;
 let freeListYStart = 500;
 let consoleYStart = 700;
 
-function startOver(all) {
-  processes.length = 0; // setting a list's length equal to 0 clears the list
-  m.freelist = [];
-  m.freelist.push([0, +totalSize.value()]);
-  m.sizemap = {};
+function restartEverything() {
+  startOver();
+  clearCurrentRun();
+}
+
+function resetMemorySpace() {
+  processes.length = 0;
   numOfProcesses = 0;
   virtualConsole.length = 0;
   currentStep = 0;
-  if (all) {
-    currentRun.length = 0;
-    currentRunBox.value(currentRun);
-  }
+}
+
+function setMemorySpaceSize(size) {
+  m = new Malloc(size, dropdown.value(), coalesceCheckbox.checked());
+  // resets the free list and size map, and sets the size the a number passed in
+  // m.size = size;
+  // m.freelist = [[0, size]];
+  // m.sizemap = {};
+}
+
+function clearCurrentRun() {
+  currentRun.length = 0;
+  currentRunBox.value(currentRun);
 }
 
 function draw() {
@@ -188,8 +256,7 @@ function draw() {
   }
 }
 
-function createMemorySpace() {
-  m = new Malloc(+totalSize.value(), dropdown.value(), coalesceCheckbox.checked());
+function moveDomElements() {
   run = true;
   let y = 80;
   let spacing = 40;
@@ -201,20 +268,24 @@ function createMemorySpace() {
   y += spacing;
   clearProcesses.position(20, y);
 
+  bankLabel.position(200, y - 45);
+  bankDropdown.position(300, y - 30);
+
   currentRunLabel.position(200, y - 15);
   currentRunBox.position(300, y);
+
   stepThroughWithSavedRun.position(200, y + 30);
   stepForwardButton.position(350, y + 30);
 
   // moving things away that shouldn't be changed
 
-  totalSize.position(-999, -999);
-  totalSizeLabel.position(-999, -999);
-  createMemorySpaceButton.position(-999, -999);
+  // totalSize.position(-999, -999);
+  // totalSizeLabel.position(-999, -999);
+  // createMemorySpaceButton.position(-999, -999);
   // saveSettingsButton.position(500, 50);
 
-  coalesceCheckbox.position(120, 50);
-  saveCurrentRun.position(220, 50);
+  // coalesceCheckbox.position(120, 50);
+  // saveCurrentRun.position(220, 50);
 }
 
 function saveSettings() {
@@ -225,64 +296,69 @@ function saveSettings() {
 }
 
 function stepForward() {
+  console.log(currentRun);
+  console.log(currentStep);
   if (currentStep < currentRun.length) {
     let allocate = currentRun[currentStep][0] == "+" ? true : false;
     let num = +currentRun[currentStep].slice(1);
 
     if (allocate) {
-      let addr = m.malloc(num);
-      logMove(undefined, addr, num);
+      // let addr = m.malloc(num);
+      createProcess(num);
     } else {
       for (let i = processes.length - 1; i >= 0; i--) {
         if (processes[i].num == num) {
-          m.free(processes[i].addr);
           let p = processes.splice(i, 1)[0];
-          logMove(p, undefined);
+          freeProcess(p);
         }
       }
     }
     currentStep++;
   } else {
-    let now = new Date();
-    let time = `${now.getHours()}:${now.getMinutes()}:${now.getSeconds()}`;
-    virtualConsole.unshift(`${time}: Reached end of saved run.`);
+    virtualConsole.unshift(`${getTime()}: Reached end of saved run.`);
   }
 }
 
 function mousePressed() {
   for (let i = processes.length - 1; i >= 0; i--) {
     if (processes[i].checkForRollOver(mouseX, mouseY)) {
-      m.free(processes[i].addr);
       let p = processes.splice(i, 1)[0];
-      logMove(p, undefined);
+      freeProcess(p);
     }
   }
 }
 
-function logMove(p, addr, sizeOfMalloc = -1) {
+function freeProcess(p) {
+  m.free(p.addr);
+  saveCurrentRun.checked() ? currentRun.push(`-${p.num}`) : null;
+  virtualConsole.unshift(`${getTime()}: Removed p${p.num} of size ${p.size} from addr ${p.addr}`);
+  updateCurrentRunBox(currentRun);
+}
+
+function getTime() {
   let now = new Date();
   let time = `${now.getHours()}:${now.getMinutes()}:${now.getSeconds()}`;
-  if (p) {
-    saveCurrentRun.checked() ? currentRun.push(`-${p.num}`) : null;
-    virtualConsole.unshift(`${time}: Removed p${p.num} of size ${p.size} from addr ${p.addr}`);
-  } else {
-    saveCurrentRun.checked() ? currentRun.push(`+${sizeOfMalloc}`) : null;
-    if (addr != -1) {
-      processes.push(new process(parseInt(sizeOfMalloc), addr, numOfProcesses));
-      numOfProcesses += 1;
-      virtualConsole.unshift(`${time}: Added p${numOfProcesses} of size ${sizeOfMalloc} to addr ${addr}`);
-    } else {
-      virtualConsole.unshift(`${time}: Failed to add process of size ${sizeOfMalloc}. Reason: too large`);
-    }
-  }
-  currentRunBox.value(currentRun);
+  return time;
 }
 
-function createProcess() {
-  if (Number.isInteger(parseInt(size.value()))) {
-    let addr = m.malloc(parseInt(size.value()));
-    logMove(undefined, addr, size.value()); // we want this to be logged regarless of if its actually added or not
+function updateCurrentRunBox(toSet) {
+  currentRunBox.value(toSet);
+}
+
+function createProcess(sizeOfAllocation) {
+  let s = parseInt(sizeOfAllocation);
+  if (Number.isInteger(s)) {
+    let addr = m.malloc(s);
+    saveCurrentRun.checked() ? currentRun.push(`+${s}`) : null;
+    if (addr != -1) {
+      processes.push(new process(parseInt(s), addr, numOfProcesses));
+      numOfProcesses += 1;
+      virtualConsole.unshift(`${getTime()}: Added p${numOfProcesses} of size ${s} to addr ${addr}`);
+    } else {
+      virtualConsole.unshift(`${getTime()}: Failed to add process of size ${s}. Reason: too large`);
+    }
   }
+  updateCurrentRunBox(currentRun);
 }
 
 function parseCurrentRunBox() {
@@ -292,4 +368,21 @@ function parseCurrentRunBox() {
     splitString[i] = splitString[i].trim();
   }
   currentRun = splitString;
+}
+
+function loadRun() {
+  if (bankDropdown.value() == "-- choose a run --") {
+    // nothing happens, and exit the function
+    return;
+    // console.log("test");
+  }
+
+  let runInfo = bank[bankDropdown.value()];
+  let savedRunMemorySize = runInfo.memorySize;
+  currentMemorySpaceSize = savedRunMemorySize;
+  resetMemorySpace();
+  setMemorySpaceSize(savedRunMemorySize);
+
+  currentRun = runInfo.savedRun;
+  updateCurrentRunBox(currentRun);
 }
