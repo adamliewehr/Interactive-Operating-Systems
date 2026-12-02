@@ -129,13 +129,6 @@ function startOver(all) {
   }
 }
 
-// // for testing
-// function draw() {
-//   m = new Malloc(100, "BEST", false);
-//   runSimulation();
-//   noLoop();
-// }
-
 function draw() {
   // textAlign(CENTER);
   background(255);
@@ -193,19 +186,6 @@ function draw() {
   for (const p of processes) {
     p.display();
   }
-}
-
-function runSimulation() {
-  console.log(m.malloc(5));
-  m.dump();
-  console.log(m.malloc(10));
-  m.dump();
-  m.free(0);
-  m.dump();
-  m.free(5);
-  m.dump();
-  console.log(m.malloc(20));
-  m.dump();
 }
 
 function createMemorySpace() {
