@@ -11,11 +11,17 @@ let saveSettingsButton;
 let run = false;
 
 let currentRunBox, currentRunLabel;
+let saveCurrentRun;
 
 let currentRun = [];
 let numOfProcesses = 0;
 
 let virtualConsole = [];
+
+let stepThroughWithSavedRun;
+let stepForwardButton;
+
+let currentStep = 0;
 
 let x;
 
@@ -79,14 +85,25 @@ function setup() {
   clearProcesses = createButton("Start Over");
   clearProcesses.position(-999, -999);
   clearProcesses.mousePressed(() => {
-    processes.length = 0; // setting a list's length equal to 0 clears the list
-    m.freelist = [];
-    m.freelist.push([0, +totalSize.value()]);
-    m.sizemap = {};
-    currentRun.length = 0;
-    currentRunBox.value(currentRun);
-    numOfProcesses = 0;
-    virtualConsole.length = 0;
+    startOver(true);
+  });
+
+  stepThroughWithSavedRun = createButton("Use Saved Run");
+  stepThroughWithSavedRun.position(-999, -999);
+  stepThroughWithSavedRun.mousePressed(() => {
+    startOver(false);
+    parseCurrentRunBox(); // this will save what the user typed into the current run variable, assuming no errors
+    saveCurrentRun.remove();
+    saveCurrentRun = createCheckbox("Save Current Run?", false);
+    saveCurrentRun.position(220, 50);
+    // console.log(saveCurrentRun.checked());
+
+    // saveCurrentRun.checked = false;
+  });
+  stepForwardButton = createButton("Step Forward");
+  stepForwardButton.position(-999, -999);
+  stepForwardButton.mousePressed(() => {
+    stepForward();
   });
 }
 
@@ -97,6 +114,20 @@ let stickWidth;
 let memoryStickYStart = 300;
 let freeListYStart = 500;
 let consoleYStart = 700;
+
+function startOver(all) {
+  processes.length = 0; // setting a list's length equal to 0 clears the list
+  m.freelist = [];
+  m.freelist.push([0, +totalSize.value()]);
+  m.sizemap = {};
+  numOfProcesses = 0;
+  virtualConsole.length = 0;
+  currentStep = 0;
+  if (all) {
+    currentRun.length = 0;
+    currentRunBox.value(currentRun);
+  }
+}
 
 // // for testing
 // function draw() {
@@ -164,45 +195,6 @@ function draw() {
   }
 }
 
-function mousePressed() {
-  for (let i = processes.length - 1; i >= 0; i--) {
-    if (processes[i].checkForRollOver(mouseX, mouseY)) {
-      m.free(processes[i].addr);
-      let p = processes.splice(i, 1)[0];
-      // console.log(p);
-      logMove(p, undefined);
-    }
-  }
-}
-
-function logMove(p, addr) {
-  let now = new Date();
-
-  let time = `${now.getHours()}:${now.getMinutes()}:${now.getSeconds()}`;
-  if (p) {
-    saveCurrentRun.checked() ? currentRun.push(`-${p.num}`) : null;
-    virtualConsole.unshift(`${time}: Removed p${p.num} of size ${p.size} from addr ${p.addr}`);
-  } else {
-    saveCurrentRun.checked() ? currentRun.push(`+${size.value()}`) : null;
-    if (addr != -1) {
-      processes.push(new process(parseInt(size.value()), addr, numOfProcesses));
-      numOfProcesses += 1;
-      virtualConsole.unshift(`${time}: Added p${numOfProcesses} of size ${size.value()} to addr ${addr}`);
-    } else {
-      virtualConsole.unshift(`${time}: Failed to add process of size ${size.value()}. Reason: too large`);
-    }
-  }
-  // console.log(currentRun);
-  currentRunBox.value(currentRun);
-}
-
-function createProcess() {
-  if (Number.isInteger(parseInt(size.value()))) {
-    let addr = m.malloc(parseInt(size.value()));
-    logMove(undefined, addr); // we want this to be logged regarless of if its actually added or not
-  }
-}
-
 function runSimulation() {
   console.log(m.malloc(5));
   m.dump();
@@ -232,6 +224,8 @@ function createMemorySpace() {
 
   currentRunLabel.position(200, y - 15);
   currentRunBox.position(300, y);
+  stepThroughWithSavedRun.position(200, y + 30);
+  stepForwardButton.position(350, y + 30);
 
   // moving things away that shouldn't be changed
 
@@ -249,4 +243,93 @@ function saveSettings() {
     m.coalesce = coalesceCheckbox.checked();
     m.policy = dropdown.value();
   }
+}
+
+function stepForward() {
+  console.log(currentRun);
+  // need to figure out a way to allocate and free memory with just one function.
+  // need to abrtract that functionality away so it can be used in multiple places
+  // what do i need to do both of these actions?
+  // aka what are the arguments?
+  // for free, we pass in the process
+  // console.log(currentRun[currentStep]);
+
+  if (currentStep >= currentRun.length) {
+    // loop back around to avoid error, for now
+    // TODO: do something here that allows you to pick another algo?
+    currentStep = 0;
+  }
+
+  let allocate = currentRun[currentStep][0] == "+" ? true : false;
+  let num = +currentRun[currentStep].slice(1);
+
+  console.log(num);
+
+  if (allocate) {
+    // console.log("malloc");
+
+    let addr = m.malloc(num);
+    // console.log(addr);
+    logMove(undefined, addr, num);
+  } else {
+    // console.log("free");
+    for (let i = processes.length - 1; i >= 0; i--) {
+      if (processes[i].num == num) {
+        m.free(processes[i].addr);
+        let p = processes.splice(i, 1)[0];
+        // console.log(p);
+        logMove(p, undefined);
+      }
+    }
+  }
+
+  currentStep++;
+}
+
+function mousePressed() {
+  for (let i = processes.length - 1; i >= 0; i--) {
+    if (processes[i].checkForRollOver(mouseX, mouseY)) {
+      m.free(processes[i].addr);
+      let p = processes.splice(i, 1)[0];
+      // console.log(p);
+      logMove(p, undefined);
+    }
+  }
+}
+
+function logMove(p, addr, sizeOfMalloc = -1) {
+  let now = new Date();
+
+  let time = `${now.getHours()}:${now.getMinutes()}:${now.getSeconds()}`;
+  if (p) {
+    saveCurrentRun.checked() ? currentRun.push(`-${p.num}`) : null;
+    virtualConsole.unshift(`${time}: Removed p${p.num} of size ${p.size} from addr ${p.addr}`);
+  } else {
+    saveCurrentRun.checked() ? currentRun.push(`+${sizeOfMalloc}`) : null;
+    if (addr != -1) {
+      processes.push(new process(parseInt(sizeOfMalloc), addr, numOfProcesses));
+      numOfProcesses += 1;
+      virtualConsole.unshift(`${time}: Added p${numOfProcesses} of size ${sizeOfMalloc} to addr ${addr}`);
+    } else {
+      virtualConsole.unshift(`${time}: Failed to add process of size ${sizeOfMalloc}. Reason: too large`);
+    }
+  }
+  // console.log(currentRun);
+  currentRunBox.value(currentRun);
+}
+
+function createProcess() {
+  if (Number.isInteger(parseInt(size.value()))) {
+    let addr = m.malloc(parseInt(size.value()));
+    logMove(undefined, addr, size.value()); // we want this to be logged regarless of if its actually added or not
+  }
+}
+
+function parseCurrentRunBox() {
+  let run = currentRunBox.value();
+  let splitString = run.split(",");
+  for (let i = 0; i < splitString.length; i++) {
+    splitString[i] = splitString[i].trim();
+  }
+  currentRun = splitString;
 }
