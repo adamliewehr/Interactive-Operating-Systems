@@ -21,7 +21,7 @@ let numOfProcesses = 0;
 let virtualConsole = [];
 
 let stepThroughWithSavedRun;
-let stepForwardButton;
+let stepForwardButton, jumpToEndOfRunButton;
 
 let currentStep = 0;
 
@@ -94,9 +94,13 @@ function setup() {
   createMemorySpaceButton.position(550, 50);
   // Call createProcess() when the button is pressed
   createMemorySpaceButton.mousePressed(() => {
-    currentMemorySpaceSize = +totalSize.value();
-    setMemorySpaceSize(currentMemorySpaceSize);
-    moveDomElements();
+    if (totalSize.value()) {
+      currentMemorySpaceSize = +totalSize.value();
+      setMemorySpaceSize(currentMemorySpaceSize);
+      moveDomElements();
+    } else {
+      alert("Please enter a size for the memory space");
+    }
   });
 
   // ---------------------
@@ -148,6 +152,12 @@ function setup() {
   stepForwardButton.position(-999, -999);
   stepForwardButton.mousePressed(() => {
     stepForward();
+  });
+
+  jumpToEndOfRunButton = createButton("Jump to end of run");
+  jumpToEndOfRunButton.position(-999, -999);
+  jumpToEndOfRunButton.mousePressed(() => {
+    jumpToEndOfRun();
   });
 
   bankLabel = createP("Saved Runs:");
@@ -275,7 +285,8 @@ function moveDomElements() {
   currentRunBox.position(300, y);
 
   stepThroughWithSavedRun.position(200, y + 30);
-  stepForwardButton.position(350, y + 30);
+  stepForwardButton.position(315, y + 30);
+  jumpToEndOfRunButton.position(415, y + 30);
 
   // moving things away that shouldn't be changed
 
@@ -295,15 +306,21 @@ function saveSettings() {
   }
 }
 
+let currentRunDone = false;
+
+function jumpToEndOfRun() {
+  while (!currentRunDone) {
+    stepForward();
+  }
+  currentRunDone = false;
+}
+
 function stepForward() {
-  console.log(currentRun);
-  console.log(currentStep);
   if (currentStep < currentRun.length) {
     let allocate = currentRun[currentStep][0] == "+" ? true : false;
     let num = +currentRun[currentStep].slice(1);
 
     if (allocate) {
-      // let addr = m.malloc(num);
       createProcess(num);
     } else {
       for (let i = processes.length - 1; i >= 0; i--) {
@@ -316,6 +333,7 @@ function stepForward() {
     currentStep++;
   } else {
     virtualConsole.unshift(`${getTime()}: Reached end of saved run.`);
+    currentRunDone = true;
   }
 }
 
