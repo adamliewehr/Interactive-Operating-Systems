@@ -171,7 +171,6 @@ function draw() {
       let y = consoleYStart + height - 50 - consoleYStart - i * 20;
       if (y > consoleYStart + 20) {
         colorMode(RGB);
-        // if (virtualConsole[i].includes("Failed") || virtualConsole[i].includes("")) {
         if (virtualConsole[i].includes(".")) {
           fill(255, 0, 0);
         } else {
@@ -192,7 +191,6 @@ function draw() {
 function createMemorySpace() {
   m = new Malloc(+totalSize.value(), dropdown.value(), coalesceCheckbox.checked());
   run = true;
-  // console.log(m);
   let y = 80;
   let spacing = 40;
   sizeLabel.position(20, y);
@@ -227,41 +225,24 @@ function saveSettings() {
 }
 
 function stepForward() {
-  // console.log(currentRun);
-  // need to figure out a way to allocate and free memory with just one function.
-  // need to abrtract that functionality away so it can be used in multiple places
-  // what do i need to do both of these actions?
-  // aka what are the arguments?
-  // for free, we pass in the process
-  // console.log(currentRun[currentStep]);
-
   if (currentStep < currentRun.length) {
     let allocate = currentRun[currentStep][0] == "+" ? true : false;
     let num = +currentRun[currentStep].slice(1);
 
-    // console.log(num);
-
     if (allocate) {
-      // console.log("malloc");
-
       let addr = m.malloc(num);
-      // console.log(addr);
       logMove(undefined, addr, num);
     } else {
-      // console.log("free");
       for (let i = processes.length - 1; i >= 0; i--) {
         if (processes[i].num == num) {
           m.free(processes[i].addr);
           let p = processes.splice(i, 1)[0];
-          // console.log(p);
           logMove(p, undefined);
         }
       }
     }
     currentStep++;
   } else {
-    // TODO: do something here that allows you to pick another algo?
-
     let now = new Date();
     let time = `${now.getHours()}:${now.getMinutes()}:${now.getSeconds()}`;
     virtualConsole.unshift(`${time}: Reached end of saved run.`);
@@ -273,7 +254,6 @@ function mousePressed() {
     if (processes[i].checkForRollOver(mouseX, mouseY)) {
       m.free(processes[i].addr);
       let p = processes.splice(i, 1)[0];
-      // console.log(p);
       logMove(p, undefined);
     }
   }
@@ -295,7 +275,6 @@ function logMove(p, addr, sizeOfMalloc = -1) {
       virtualConsole.unshift(`${time}: Failed to add process of size ${sizeOfMalloc}. Reason: too large`);
     }
   }
-  // console.log(currentRun);
   currentRunBox.value(currentRun);
 }
 
