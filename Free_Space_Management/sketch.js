@@ -70,7 +70,7 @@ let metrics = {
   algo: "",
   coalesce: false,
   memorySize: 0,
-  sequence: [],
+  sequenceName: "",
 };
 
 // TODO: implement this
@@ -211,6 +211,7 @@ let stickWidth;
 let memoryStickYStart = 300;
 let freeListYStart = 500;
 let consoleYStart = 700;
+let consoleXEnd;
 
 function restartEverything() {
   resetMemorySpace();
@@ -272,11 +273,12 @@ function draw() {
     }
 
     // output console
+    consoleXWidth = stickWidth / 3 - 30;
 
     fill(0);
     text("Console:", stickXStart, consoleYStart - 20);
     noFill();
-    rect(stickXStart, consoleYStart, stickWidth / 2, height - 50 - consoleYStart);
+    rect(stickXStart, consoleYStart, consoleXWidth, height - 50 - consoleYStart);
 
     for (let i = 0; i < virtualConsole.length; i++) {
       let y = consoleYStart + height - 50 - consoleYStart - i * 20;
@@ -290,8 +292,30 @@ function draw() {
         text(virtualConsole[i], stickXStart + 5, y - 10);
       }
     }
-  }
 
+    // metrics console
+    let metricsConsoleXStart = stickXStart + consoleXWidth + 50;
+
+    fill(0);
+    text("Metrics Console:", metricsConsoleXStart, consoleYStart - 20);
+    noFill();
+    rect(metricsConsoleXStart, consoleYStart, width - metricsConsoleXStart - 50, height - 50 - consoleYStart);
+
+    for (let i = 0; i < metricsHistory.length; i++) {
+      let y = consoleYStart + height - 50 - consoleYStart - i * 20;
+      if (y > consoleYStart + 20) {
+        colorMode(RGB);
+        fill(0);
+        let c = metricsHistory[i];
+
+        text(
+          `Name: ${c.sequenceName}, Algo: ${c.algo}, Coalesce: ${c.coalesce}, Memory Size: ${c.memorySize}, Number of blocks: ${c.numberOfBlocks}, Segments at end: ${c.segmentsAtEnd}`,
+          metricsConsoleXStart + 5,
+          y - 10,
+        );
+      }
+    }
+  }
   colorMode(RGB);
 
   for (const p of processes) {
@@ -338,8 +362,8 @@ function moveDomElements() {
   currentRunBox.position(300, y);
 
   stepThroughWithSavedRun.position(200, y + 30);
-  stepForwardButton.position(315, y + 30);
-  jumpToEndOfRunButton.position(415, y + 30);
+  stepForwardButton.position(320, y + 30);
+  jumpToEndOfRunButton.position(420, y + 30);
 
   y += spacing;
 
@@ -391,7 +415,19 @@ function stepForward() {
   } else {
     virtualConsole.unshift(`${getTime()}: Reached end of saved run.`);
     metrics.segmentsAtEnd = m.freelist.length;
+    metrics.algo = dropdown.value();
+    metrics.coalesce = coalesceCheckbox.checked();
+    metrics.memorySize = currentMemorySpaceSize;
+    metrics.sequenceName =
+      bankDropdown.value() == "-- choose a run --"
+        ? currentRunName.value()
+          ? currentRunName.value()
+          : "no name"
+        : bankDropdown.value();
+    metricsHistory.unshift(JSON.parse(JSON.stringify(metrics)));
+
     currentRunDone = true;
+    // console.log(metricsHistory);
   }
 }
 
