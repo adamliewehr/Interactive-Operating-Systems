@@ -11,6 +11,7 @@ let m;
 let totalSize, createMemorySpaceButton, selectedAlgo, coalesceCheckbox;
 let saveSettingsButton;
 let run = false;
+let restartEverythingButton;
 
 let currentRunBox, currentRunLabel;
 let saveCurrentRun;
@@ -22,6 +23,8 @@ let virtualConsole = [];
 
 let stepThroughWithSavedRun;
 let stepForwardButton, jumpToEndOfRunButton;
+let bankCurrentRunButton;
+let currentRunName, currentRunNameLabel;
 
 let currentStep = 0;
 
@@ -60,6 +63,18 @@ let bank = {
 };
 
 let bankLabel, bankDropdown;
+
+let metrics = {
+  numberOfBlocks: 0,
+  segmentsAtEnd: 0,
+  algo: "",
+  coalesce: false,
+  memorySize: 0,
+  sequence: [],
+};
+
+// TODO: implement this
+let metricsHistory = [];
 
 function setup() {
   createCanvas(windowWidth, windowHeight);
@@ -103,6 +118,10 @@ function setup() {
     }
   });
 
+  restartEverythingButton = createButton("Clear everything");
+  restartEverythingButton.position(-999, -999);
+  restartEverythingButton.mousePressed(restartEverything);
+
   // ---------------------
   // ---------------------
   // ---------------------
@@ -135,7 +154,7 @@ function setup() {
     setMemorySpaceSize(currentMemorySpaceSize);
   });
 
-  stepThroughWithSavedRun = createButton("Use Saved Run");
+  stepThroughWithSavedRun = createButton("Use Current Run");
   stepThroughWithSavedRun.position(-999, -999);
   stepThroughWithSavedRun.mousePressed(() => {
     parseCurrentRunBox(); // this will save what the user typed into the current run variable, assuming no errors
@@ -172,6 +191,17 @@ function setup() {
   }
   // call this function when the item in the bankDropdown changes
   bankDropdown.changed(loadRun);
+
+  bankCurrentRunButton = createButton("Bank Current Run");
+  bankCurrentRunButton.position(-999, -999);
+  bankCurrentRunButton.mousePressed(() => {
+    bankCurrentRun();
+  });
+
+  currentRunNameLabel = createP("Current Run Name: ");
+  currentRunNameLabel.position(-999, -999);
+  currentRunName = createInput();
+  currentRunName.position(-999, -999);
 }
 
 let stickXStart = 50;
@@ -183,7 +213,8 @@ let freeListYStart = 500;
 let consoleYStart = 700;
 
 function restartEverything() {
-  startOver();
+  resetMemorySpace();
+  setMemorySpaceSize(currentMemorySpaceSize);
   clearCurrentRun();
 }
 
@@ -192,6 +223,7 @@ function resetMemorySpace() {
   numOfProcesses = 0;
   virtualConsole.length = 0;
   currentStep = 0;
+  metrics.numberOfBlocks = 0;
 }
 
 function setMemorySpaceSize(size) {
@@ -211,6 +243,7 @@ function draw() {
   // textAlign(CENTER);
   background(255);
   fill(0);
+  textSize(12);
 
   rectMode(CORNER);
   if (run) {
@@ -264,6 +297,22 @@ function draw() {
   for (const p of processes) {
     p.display();
   }
+
+  // for metrics
+  if (virtualConsole.length != 0) {
+    if (virtualConsole[0].includes("end")) {
+      // display metrics here
+      fill(0);
+      stroke(0);
+      textSize(15);
+      text(
+        `Metrics for this run: Number of failed insertions: ${metrics.numberOfBlocks} Segments at end: ${metrics.segmentsAtEnd}`,
+        200,
+        100,
+      );
+      // console.log(metrics);
+    }
+  }
 }
 
 function moveDomElements() {
@@ -280,6 +329,10 @@ function moveDomElements() {
 
   bankLabel.position(200, y - 45);
   bankDropdown.position(300, y - 30);
+  bankCurrentRunButton.position(450, y - 30);
+
+  currentRunNameLabel.position(450, y - 80);
+  currentRunName.position(600, y - 65);
 
   currentRunLabel.position(200, y - 15);
   currentRunBox.position(300, y);
@@ -287,6 +340,10 @@ function moveDomElements() {
   stepThroughWithSavedRun.position(200, y + 30);
   stepForwardButton.position(315, y + 30);
   jumpToEndOfRunButton.position(415, y + 30);
+
+  y += spacing;
+
+  restartEverythingButton.position(20, y);
 
   // moving things away that shouldn't be changed
 
@@ -333,6 +390,7 @@ function stepForward() {
     currentStep++;
   } else {
     virtualConsole.unshift(`${getTime()}: Reached end of saved run.`);
+    metrics.segmentsAtEnd = m.freelist.length;
     currentRunDone = true;
   }
 }
@@ -374,6 +432,7 @@ function createProcess(sizeOfAllocation) {
       virtualConsole.unshift(`${getTime()}: Added p${numOfProcesses} of size ${s} to addr ${addr}`);
     } else {
       virtualConsole.unshift(`${getTime()}: Failed to add process of size ${s}. Reason: too large`);
+      metrics.numberOfBlocks++;
     }
   }
   updateCurrentRunBox(currentRun);
@@ -403,4 +462,22 @@ function loadRun() {
 
   currentRun = runInfo.savedRun;
   updateCurrentRunBox(currentRun);
+}
+
+function bankCurrentRun() {
+  let runName = currentRunName.value();
+  if (currentRunBox.value()) {
+    if (runName) {
+      parseCurrentRunBox();
+      bank[runName] = {
+        memorySize: +totalSize.value(),
+        savedRun: currentRun,
+      };
+      bankDropdown.option(runName);
+    } else {
+      alert("Please enter a name for your run");
+    }
+  } else {
+    alert("Please log a run before saving");
+  }
 }
