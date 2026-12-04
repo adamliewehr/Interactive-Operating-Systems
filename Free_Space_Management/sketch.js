@@ -73,7 +73,6 @@ let metrics = {
   sequenceName: "",
 };
 
-// TODO: implement this
 let metricsHistory = [];
 
 function setup() {
@@ -241,12 +240,11 @@ function clearCurrentRun() {
 }
 
 function draw() {
-  // textAlign(CENTER);
   background(255);
   fill(0);
   textSize(12);
-
   rectMode(CORNER);
+
   if (run) {
     // memory stick
 
@@ -368,16 +366,6 @@ function moveDomElements() {
   y += spacing;
 
   restartEverythingButton.position(20, y);
-
-  // moving things away that shouldn't be changed
-
-  // totalSize.position(-999, -999);
-  // totalSizeLabel.position(-999, -999);
-  // createMemorySpaceButton.position(-999, -999);
-  // saveSettingsButton.position(500, 50);
-
-  // coalesceCheckbox.position(120, 50);
-  // saveCurrentRun.position(220, 50);
 }
 
 function saveSettings() {
@@ -424,7 +412,7 @@ function stepForward() {
           ? currentRunName.value()
           : "no name"
         : bankDropdown.value();
-    metricsHistory.unshift(JSON.parse(JSON.stringify(metrics)));
+    metricsHistory.unshift(JSON.parse(JSON.stringify(metrics))); // making a copy
 
     currentRunDone = true;
     // console.log(metricsHistory);
@@ -474,6 +462,7 @@ function createProcess(sizeOfAllocation) {
   updateCurrentRunBox(currentRun);
 }
 
+// todo: make this return the split string, and then use that returned value
 function parseCurrentRunBox() {
   let run = currentRunBox.value();
   let splitString = run.split(",");
@@ -487,7 +476,6 @@ function loadRun() {
   if (bankDropdown.value() == "-- choose a run --") {
     // nothing happens, and exit the function
     return;
-    // console.log("test");
   }
 
   let runInfo = bank[bankDropdown.value()];
