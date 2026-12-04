@@ -201,6 +201,8 @@ class Malloc {
     while (this.currentStep < this.listOfOps.length) {
       this.stepForward();
     }
+    // we need to do this again since the loop doesn't reach when calling stepforward
+    this.virtualConsole.unshift(`${this.getTime()}: Reached end of saved run.`);
   }
 
   updateCurrentRunBox(toSet) {

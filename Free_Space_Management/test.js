@@ -112,6 +112,21 @@ function draw() {
     memoryStick.display(m);
     freeList.display(m);
     outputConsole.displayConsole(m);
+
+    // for displaying end metrics
+    if (m.virtualConsole.length != 0) {
+      if (m.virtualConsole[0].includes("end")) {
+        // display metrics here
+        fill(0);
+        stroke(0);
+        textSize(15);
+        text(
+          `Metrics for this run: Number of failed insertions: ${m.numOfBlocks} Segments at end: ${m.freelist.length}`,
+          200,
+          100,
+        );
+      }
+    }
   }
 
   //   // metrics console
@@ -134,22 +149,6 @@ function draw() {
   //         metricsConsoleXStart + 5,
   //         y - 10,
   //       );
-  //     }
-  //   }
-
-  //   // for metrics
-  //   if (virtualConsole.length != 0) {
-  //     if (virtualConsole[0].includes("end")) {
-  //       // display metrics here
-  //       fill(0);
-  //       stroke(0);
-  //       textSize(15);
-  //       text(
-  //         `Metrics for this run: Number of failed insertions: ${metrics.numberOfBlocks} Segments at end: ${metrics.segmentsAtEnd}`,
-  //         200,
-  //         100,
-  //       );
-  //       // console.log(metrics);
   //     }
   //   }
 }
