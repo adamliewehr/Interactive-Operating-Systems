@@ -10,17 +10,25 @@ class process {
 
     this.num = num;
 
-    this.x = stickXStart + addr * (stickWidth / m.size);
-    this.y = memoryStickYStart;
+    // this.x = stickXStart + addr * (stickWidth / m.size);
+    this.x;
+    this.y;
+    // this.y = memoryStickYStart;
 
-    // going to have to make this responsive, so will need to add a length and width, and update them accordingly as the number of processes grows, but this is for much later
-    this.width = this.size * (stickWidth / m.size);
-    this.height = stickHeight;
+    // this.width = this.size * (stickWidth / m.size);
+    this.width;
+    this.height;
+    // this.height = stickHeight;
   }
-  display() {
+  display(memoryStick, m) {
+    this.x = memoryStick.x + this.addr * (memoryStick.width / m.size);
+    this.y = memoryStick.y;
+    this.width = this.size * (memoryStick.width / m.size);
+    this.height = memoryStick.height;
     fill(this.red, this.green, this.blue);
     stroke(0);
     strokeWeight(1);
+    // console.log(this.x, this.y, this.width, this.height);
     rect(this.x, this.y, this.width, this.height);
   }
 

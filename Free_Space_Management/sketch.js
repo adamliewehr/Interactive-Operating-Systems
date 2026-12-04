@@ -64,15 +64,6 @@ let bank = {
 
 let bankLabel, bankDropdown;
 
-let metrics = {
-  numberOfBlocks: 0,
-  segmentsAtEnd: 0,
-  algo: "",
-  coalesce: false,
-  memorySize: 0,
-  sequenceName: "",
-};
-
 let metricsHistory = [];
 
 function setup() {
@@ -203,15 +194,6 @@ function setup() {
   currentRunName.position(-999, -999);
 }
 
-let stickXStart = 50;
-let stickHeight = 100;
-let stickWidth;
-
-let memoryStickYStart = 300;
-let freeListYStart = 500;
-let consoleYStart = 700;
-let consoleXEnd;
-
 function restartEverything() {
   resetMemorySpace();
   setMemorySpaceSize(currentMemorySpaceSize);
@@ -238,6 +220,14 @@ function clearCurrentRun() {
   currentRun.length = 0;
   currentRunBox.value(currentRun);
 }
+let stickXStart = 50;
+let stickHeight = 100;
+let stickWidth;
+
+let memoryStickYStart = 300;
+let freeListYStart = 500;
+let consoleYStart = 700;
+let consoleXEnd;
 
 function draw() {
   background(255);
@@ -375,92 +365,86 @@ function saveSettings() {
   }
 }
 
-let currentRunDone = false;
+// let currentRunDone = false;
 
-function jumpToEndOfRun() {
-  while (!currentRunDone) {
-    stepForward();
-  }
-  currentRunDone = false;
-}
+// function jumpToEndOfRun() {
+//   while (!currentRunDone) {
+//     stepForward();
+//   }
+//   currentRunDone = false;
+// }
 
-function stepForward() {
-  if (currentStep < currentRun.length) {
-    let allocate = currentRun[currentStep][0] == "+" ? true : false;
-    let num = +currentRun[currentStep].slice(1);
+// function stepForward() {
+//   if (currentStep < currentRun.length) {
+//     let allocate = currentRun[currentStep][0] == "+" ? true : false;
+//     let num = +currentRun[currentStep].slice(1);
 
-    if (allocate) {
-      createProcess(num);
-    } else {
-      for (let i = processes.length - 1; i >= 0; i--) {
-        if (processes[i].num == num) {
-          let p = processes.splice(i, 1)[0];
-          freeProcess(p);
-        }
-      }
-    }
-    currentStep++;
-  } else {
-    virtualConsole.unshift(`${getTime()}: Reached end of saved run.`);
-    metrics.segmentsAtEnd = m.freelist.length;
-    metrics.algo = dropdown.value();
-    metrics.coalesce = coalesceCheckbox.checked();
-    metrics.memorySize = currentMemorySpaceSize;
-    metrics.sequenceName =
-      bankDropdown.value() == "-- choose a run --"
-        ? currentRunName.value()
-          ? currentRunName.value()
-          : "no name"
-        : bankDropdown.value();
-    metricsHistory.unshift(JSON.parse(JSON.stringify(metrics))); // making a copy
+//     if (allocate) {
+//       createProcess(num);
+//     } else {
+//       for (let i = processes.length - 1; i >= 0; i--) {
+//         if (processes[i].num == num) {
+//           let p = processes.splice(i, 1)[0];
+//           freeProcess(p);
+//         }
+//       }
+//     }
+//     currentStep++;
+//   } else {
+//     virtualConsole.unshift(`${getTime()}: Reached end of saved run.`);
+//     metrics.segmentsAtEnd = m.freelist.length;
+//     metrics.algo = dropdown.value();
+//     metrics.coalesce = coalesceCheckbox.checked();
+//     metrics.memorySize = currentMemorySpaceSize;
+//     metrics.sequenceName =
+//       bankDropdown.value() == "-- choose a run --"
+//         ? currentRunName.value()
+//           ? currentRunName.value()
+//           : "no name"
+//         : bankDropdown.value();
+//     metricsHistory.unshift(JSON.parse(JSON.stringify(metrics))); // making a copy
 
-    currentRunDone = true;
-    // console.log(metricsHistory);
-  }
-}
+//     currentRunDone = true;
+//     // console.log(metricsHistory);
+//   }
+// }
 
 function mousePressed() {
-  for (let i = processes.length - 1; i >= 0; i--) {
-    if (processes[i].checkForRollOver(mouseX, mouseY)) {
-      let p = processes.splice(i, 1)[0];
-      freeProcess(p);
+  for (let i = m.processes.length - 1; i >= 0; i--) {
+    if (m.processes[i].checkForRollOver(mouseX, mouseY)) {
+      let p = m.processes.splice(i, 1)[0];
+      m.freeProcess(p);
     }
   }
 }
 
-function freeProcess(p) {
-  m.free(p.addr);
-  saveCurrentRun.checked() ? currentRun.push(`-${p.num}`) : null;
-  virtualConsole.unshift(`${getTime()}: Removed p${p.num} of size ${p.size} from addr ${p.addr}`);
-  updateCurrentRunBox(currentRun);
-}
-
-function getTime() {
-  let now = new Date();
-  let time = `${now.getHours()}:${now.getMinutes()}:${now.getSeconds()}`;
-  return time;
-}
+// function freeProcess(p) {
+//   m.free(p.addr);
+//   saveCurrentRun.checked() ? currentRun.push(`-${p.num}`) : null;
+//   virtualConsole.unshift(`${getTime()}: Removed p${p.num} of size ${p.size} from addr ${p.addr}`);
+//   updateCurrentRunBox(currentRun);
+// }
 
 function updateCurrentRunBox(toSet) {
   currentRunBox.value(toSet);
 }
 
-function createProcess(sizeOfAllocation) {
-  let s = parseInt(sizeOfAllocation);
-  if (Number.isInteger(s)) {
-    let addr = m.malloc(s);
-    saveCurrentRun.checked() ? currentRun.push(`+${s}`) : null;
-    if (addr != -1) {
-      processes.push(new process(parseInt(s), addr, numOfProcesses));
-      numOfProcesses += 1;
-      virtualConsole.unshift(`${getTime()}: Added p${numOfProcesses} of size ${s} to addr ${addr}`);
-    } else {
-      virtualConsole.unshift(`${getTime()}: Failed to add process of size ${s}. Reason: too large`);
-      metrics.numberOfBlocks++;
-    }
-  }
-  updateCurrentRunBox(currentRun);
-}
+// function createProcess(sizeOfAllocation) {
+//   let s = parseInt(sizeOfAllocation);
+//   if (Number.isInteger(s)) {
+//     let addr = m.malloc(s);
+//     saveCurrentRun.checked() ? currentRun.push(`+${s}`) : null;
+//     if (addr != -1) {
+//       processes.push(new process(parseInt(s), addr, numOfProcesses));
+//       numOfProcesses += 1;
+//       virtualConsole.unshift(`${getTime()}: Added p${numOfProcesses} of size ${s} to addr ${addr}`);
+//     } else {
+//       virtualConsole.unshift(`${getTime()}: Failed to add process of size ${s}. Reason: too large`);
+//       metrics.numberOfBlocks++;
+//     }
+//   }
+//   updateCurrentRunBox(currentRun);
+// }
 
 // todo: make this return the split string, and then use that returned value
 function parseCurrentRunBox() {
@@ -469,6 +453,7 @@ function parseCurrentRunBox() {
   for (let i = 0; i < splitString.length; i++) {
     splitString[i] = splitString[i].trim();
   }
+  // return splitString;
   currentRun = splitString;
 }
 

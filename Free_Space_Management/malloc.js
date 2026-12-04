@@ -16,6 +16,18 @@ class Malloc {
 
     // this does a ridiculous full-list coalesce, but that is ok
     this.coalesce = coalesce;
+
+    // --------------
+    // things for p5
+
+    this.listOfOps = [];
+    this.saveListOfOps = false;
+    this.virtualConsole = [];
+    this.numOfBlocks = 0;
+    this.currentStep = 0;
+    this.name = "";
+    this.numOfProcesses = 0;
+    this.processes = [];
   }
   addToMap(addr, size) {
     this.sizemap[addr] = size;
@@ -75,9 +87,11 @@ class Malloc {
         console.log("should never get here");
       }
       // return [bestAddr, count];
+      this.createProcess(size, bestAddr);
       return bestAddr;
     }
 
+    this.createProcess(size, -1);
     // console.log("*** FAILED TO FIND A SPOT", size);
     // alert(`Failed to find a spot for processes of size ${size}`);
     // return [-1, count];
@@ -129,4 +143,56 @@ class Malloc {
     }
     console.log("");
   } // probably wont need this, as it is just for printing to the console
+
+  getTime() {
+    let now = new Date();
+    let time = `${now.getHours()}:${now.getMinutes()}:${now.getSeconds()}`;
+    return time;
+  }
+
+  createProcess(size, addr) {
+    if (addr == -1) {
+      this.virtualConsole.unshift(`${this.getTime()}: Failed to add process of size ${size}. Reason: too large`);
+      this.numOfBlocks++;
+    } else {
+      this.processes.push(new process(size, addr, this.numOfProcesses, this));
+      this.numOfProcesses++;
+      this.virtualConsole.unshift(`${this.getTime()}: Added p${this.numOfProcesses} of size ${size} to addr ${addr}`);
+    }
+    this.listOfOps.push(`+${size}`);
+  }
+
+  freeProcess(p) {
+    this.free(p.addr);
+    this.listOfOps.push(`-${p.num}`);
+    this.virtualConsole.unshift(`${this.getTime()}: Removed p${p.num} of size ${p.size} from addr ${p.addr}`);
+  }
+
+  stepForward() {
+    if (this.currentStep < this.listOfOps.length) {
+      let allocate = this.listOfOps[this.currentStep][0] == "+" ? true : false;
+      let num = +this.listOfOps[this.currentStep].slice(1);
+
+      if (allocate) {
+        // num is an addr
+        this.malloc(num);
+      } else {
+        for (let i = this.processes.length - 1; i >= 0; i--) {
+          if (this.processes[i].num == num) {
+            let p = this.processes.splice(i, 1)[0];
+            freeProcess(p);
+          }
+        }
+      }
+      this.currentStep++;
+    } else {
+      this.virtualConsole.unshift(`${this.getTime()}: Reached end of saved run.`);
+    }
+  }
+
+  jumpToEndOfRun() {
+    while (this.currentStep < this.listOfOps.length) {
+      this.stepForward();
+    }
+  }
 }
