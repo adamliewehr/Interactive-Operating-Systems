@@ -1,4 +1,4 @@
-let m, memoryStick, freeList, console;
+let m, memoryStick, freeList, outputConsole;
 
 function setup() {
   createCanvas(windowWidth, windowHeight);
@@ -34,9 +34,10 @@ function setup() {
     if (totalSize.value()) {
       moveDomElements();
       m = new Malloc(+totalSize.value(), policyDropdown.value(), coalesceCheckbox.checked());
+      m.saveListOfOps = saveCurrentRun.checked();
       memoryStick = new MemoryStick(50, 300, 100);
       freeList = new FreeList(50, 500, 100);
-      console = new Console(50, 700, width / 3);
+      outputConsole = new Console(50, 700, width / 3);
     } else {
       alert("Please enter a size for the memory space");
     }
@@ -70,23 +71,16 @@ function setup() {
   clearProcesses = createButton("Clear Processes");
   clearProcesses.position(-999, -999);
   clearProcesses.mousePressed(() => {
-    // todo: add the right function here
-    // resetMemorySpace();
+    m.clearMemorySpace();
+    reRenderSaveCurrentRunButton();
   });
 
   stepThroughWithSavedRun = createButton("Use Current Run");
   stepThroughWithSavedRun.position(-999, -999);
   stepThroughWithSavedRun.mousePressed(() => {
-    let temp = parseCurrentRunBox(); // this will save what the user typed into the current run variable, assuming no errors
-    // resetMemorySpace();
-    // setMemorySpaceSize(currentMemorySpaceSize);
-
-    // setting the save current run to be false since we don't want to track
-    // the current run if we just want to use it
-    saveCurrentRun.remove();
-    saveCurrentRun = createCheckbox("Save Current Run?", false);
-    saveCurrentRun = value(temp);
-    saveCurrentRun.position(400, 50);
+    m.listOfOps = parseCurrentRunBox(); // this will save what the user typed into the current run variable, assuming no errors
+    m.useCurrentRun();
+    reRenderSaveCurrentRunButton();
   });
 
   stepForwardButton = createButton("Step Forward");
@@ -102,13 +96,22 @@ function setup() {
   });
 }
 
+function reRenderSaveCurrentRunButton() {
+  // setting the save current run to be false since we don't want to track
+  // the current run if we just want to use it
+  saveCurrentRun.remove();
+  saveCurrentRun = createCheckbox("Save Current Run?", false);
+  saveCurrentRun.position(400, 50);
+  saveCurrentRun.changed(saveSettings);
+}
+
 function draw() {
   background(255);
 
   if (m) {
     memoryStick.display(m);
     freeList.display(m);
-    console.displayConsole(m);
+    outputConsole.displayConsole(m);
   }
 
   //   // metrics console
@@ -168,6 +171,7 @@ function saveSettings() {
     m.policy = policyDropdown.value();
     m.coalesce = coalesceCheckbox.checked();
     m.saveListOfOps = saveCurrentRun.checked();
+    // console.log("test");
   }
 }
 

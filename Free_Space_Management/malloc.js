@@ -159,15 +159,20 @@ class Malloc {
       this.numOfProcesses++;
       this.virtualConsole.unshift(`${this.getTime()}: Added p${this.numOfProcesses} of size ${size} to addr ${addr}`);
     }
-    this.listOfOps.push(`+${size}`);
-    this.updateCurrentRunBox(this.listOfOps);
+    if (this.saveListOfOps) {
+      this.listOfOps.push(`+${size}`);
+      this.updateCurrentRunBox(this.listOfOps);
+    }
   }
 
   freeProcess(p) {
     this.free(p.addr);
-    this.listOfOps.push(`-${p.num}`);
     this.virtualConsole.unshift(`${this.getTime()}: Removed p${p.num} of size ${p.size} from addr ${p.addr}`);
-    this.updateCurrentRunBox(this.listOfOps);
+    if (this.saveListOfOps) {
+      // console.log("test");
+      this.listOfOps.push(`-${p.num}`);
+      this.updateCurrentRunBox(this.listOfOps);
+    }
   }
 
   stepForward() {
@@ -182,7 +187,7 @@ class Malloc {
         for (let i = this.processes.length - 1; i >= 0; i--) {
           if (this.processes[i].num == num) {
             let p = this.processes.splice(i, 1)[0];
-            freeProcess(p);
+            this.freeProcess(p);
           }
         }
       }
@@ -200,5 +205,29 @@ class Malloc {
 
   updateCurrentRunBox(toSet) {
     currentRunBox.value(toSet);
+  }
+
+  clearMemorySpace() {
+    this.useCurrentRun();
+    this.updateCurrentRunBox([]);
+    this.listOfOps.length = 0;
+  }
+
+  useCurrentRun() {
+    // init free list
+    this.freelist = [];
+    this.freelist.push([0, this.size]); // [addr, size]
+    // keep track of ptr to size mappings
+    this.sizemap = {};
+
+    // things for p5
+
+    this.virtualConsole = [];
+    this.numOfBlocks = 0;
+    this.currentStep = 0;
+    this.numOfProcesses = 0;
+    this.processes = [];
+
+    this.saveListOfOps = false;
   }
 }
