@@ -10,15 +10,10 @@ class process {
 
     this.num = num;
 
-    // this.x = stickXStart + addr * (stickWidth / m.size);
     this.x;
     this.y;
-    // this.y = memoryStickYStart;
-
-    // this.width = this.size * (stickWidth / m.size);
     this.width;
     this.height;
-    // this.height = stickHeight;
   }
   display(memoryStick, m) {
     this.x = memoryStick.x + this.addr * (memoryStick.width / m.size);
@@ -28,7 +23,6 @@ class process {
     fill(this.red, this.green, this.blue);
     stroke(0);
     strokeWeight(1);
-    // console.log(this.x, this.y, this.width, this.height);
     rect(this.x, this.y, this.width, this.height);
   }
 

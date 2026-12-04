@@ -1,5 +1,4 @@
-let m, memoryStick;
-let run = false;
+let m, memoryStick, freeList;
 
 function setup() {
   createCanvas(windowWidth, windowHeight);
@@ -36,39 +35,20 @@ function setup() {
       //   moveDomElements();
       m = new Malloc(+totalSize.value(), policyDropdown.value(), coalesceCheckbox.checked());
       memoryStick = new MemoryStick(50, 300, 100);
+      freeList = new FreeList(50, 500, 100);
     } else {
       alert("Please enter a size for the memory space");
     }
   });
 }
 
-// let stickXStart = 50;
-// let stickHeight = 100;
-// let stickWidth;
-
-// let memoryStickYStart = 300;
-// let freeListYStart = 500;
-
-// let consoleYStart = 700;
-// let consoleXEnd;
-
 function draw() {
   background(255);
 
   if (m) {
-    // memory stick
     memoryStick.display(m);
+    freeList.display(m);
   }
-
-  //   // free list
-  //   text("Free List:", stickXStart, freeListYStart - 20);
-  //   colorMode(HSB);
-  //   let count = 0;
-  //   for (const chunk of m.freelist) {
-  //     fill(count, 100, 100);
-  //     count += 20;
-  //     rect(stickXStart + chunk[0] * (stickWidth / m.size), freeListYStart, chunk[1] * (stickWidth / m.size), stickHeight);
-  //   }
 
   //   colorMode(RGB);
 
@@ -152,7 +132,6 @@ function saveSettings(size, algo, coalesce, saveListOfOps) {
 }
 
 function moveDomElements() {
-  run = true;
   let y = 80;
   let spacing = 40;
   sizeLabel.position(20, y);

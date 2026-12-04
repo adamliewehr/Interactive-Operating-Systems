@@ -1,9 +1,9 @@
 class MemoryStick {
   constructor(x, y, height) {
-    // width will be calculated based on the width of the canvas
     this.x = x;
     this.y = y;
     this.height = height;
+    // width will be calculated based on the width of the canvas
     this.width = width - this.x * 2;
   }
   display(m) {
