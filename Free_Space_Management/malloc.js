@@ -160,12 +160,14 @@ class Malloc {
       this.virtualConsole.unshift(`${this.getTime()}: Added p${this.numOfProcesses} of size ${size} to addr ${addr}`);
     }
     this.listOfOps.push(`+${size}`);
+    this.updateCurrentRunBox(this.listOfOps);
   }
 
   freeProcess(p) {
     this.free(p.addr);
     this.listOfOps.push(`-${p.num}`);
     this.virtualConsole.unshift(`${this.getTime()}: Removed p${p.num} of size ${p.size} from addr ${p.addr}`);
+    this.updateCurrentRunBox(this.listOfOps);
   }
 
   stepForward() {
@@ -194,5 +196,9 @@ class Malloc {
     while (this.currentStep < this.listOfOps.length) {
       this.stepForward();
     }
+  }
+
+  updateCurrentRunBox(toSet) {
+    currentRunBox.value(toSet);
   }
 }

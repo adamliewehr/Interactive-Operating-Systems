@@ -1,4 +1,4 @@
-let m, memoryStick, freeList;
+let m, memoryStick, freeList, console;
 
 function setup() {
   createCanvas(windowWidth, windowHeight);
@@ -32,13 +32,73 @@ function setup() {
   createMemorySpaceButton.position(550, 50);
   createMemorySpaceButton.mousePressed(() => {
     if (totalSize.value()) {
-      //   moveDomElements();
+      moveDomElements();
       m = new Malloc(+totalSize.value(), policyDropdown.value(), coalesceCheckbox.checked());
       memoryStick = new MemoryStick(50, 300, 100);
       freeList = new FreeList(50, 500, 100);
+      console = new Console(50, 700, width / 3);
     } else {
       alert("Please enter a size for the memory space");
     }
+  });
+
+  // -----------
+  // -----------
+  // -----------
+
+  size = createInput();
+  size.position(-999, -999);
+
+  // labels
+  sizeLabel = createP("Size");
+  sizeLabel.position(-999, -999);
+
+  submitProcess = createButton("Add Process");
+  submitProcess.position(-999, -999);
+  // Call createProcess() when the button is pressed
+  submitProcess.mousePressed(() => {
+    // todo: add error checking here. user could input a letter
+    m.malloc(+size.value());
+  });
+
+  currentRunLabel = createP("Current Run: ");
+  currentRunLabel.position(-999, -999);
+  currentRunBox = createInput();
+  currentRunBox.position(-999, -999);
+  currentRunBox.size(500);
+
+  clearProcesses = createButton("Clear Processes");
+  clearProcesses.position(-999, -999);
+  clearProcesses.mousePressed(() => {
+    // todo: add the right function here
+    // resetMemorySpace();
+  });
+
+  stepThroughWithSavedRun = createButton("Use Current Run");
+  stepThroughWithSavedRun.position(-999, -999);
+  stepThroughWithSavedRun.mousePressed(() => {
+    let temp = parseCurrentRunBox(); // this will save what the user typed into the current run variable, assuming no errors
+    // resetMemorySpace();
+    // setMemorySpaceSize(currentMemorySpaceSize);
+
+    // setting the save current run to be false since we don't want to track
+    // the current run if we just want to use it
+    saveCurrentRun.remove();
+    saveCurrentRun = createCheckbox("Save Current Run?", false);
+    saveCurrentRun = value(temp);
+    saveCurrentRun.position(400, 50);
+  });
+
+  stepForwardButton = createButton("Step Forward");
+  stepForwardButton.position(-999, -999);
+  stepForwardButton.mousePressed(() => {
+    m.stepForward();
+  });
+
+  jumpToEndOfRunButton = createButton("Jump to end of run");
+  jumpToEndOfRunButton.position(-999, -999);
+  jumpToEndOfRunButton.mousePressed(() => {
+    m.jumpToEndOfRun();
   });
 }
 
@@ -48,30 +108,8 @@ function draw() {
   if (m) {
     memoryStick.display(m);
     freeList.display(m);
+    console.displayConsole(m);
   }
-
-  //   colorMode(RGB);
-
-  //   // output console
-  //   consoleXWidth = stickWidth / 3 - 30;
-
-  //   fill(0);
-  //   text("Console:", stickXStart, consoleYStart - 20);
-  //   noFill();
-  //   rect(stickXStart, consoleYStart, consoleXWidth, height - 50 - consoleYStart);
-
-  //   for (let i = 0; i < m.virtualConsole.length; i++) {
-  //     let y = consoleYStart + height - 50 - consoleYStart - i * 20;
-  //     if (y > consoleYStart + 20) {
-  //       colorMode(RGB);
-  //       if (m.virtualConsole[i].includes(".")) {
-  //         fill(255, 0, 0);
-  //       } else {
-  //         fill(0);
-  //       }
-  //       text(m.virtualConsole[i], stickXStart + 5, y - 10);
-  //     }
-  //   }
 
   //   // metrics console
   //   let metricsConsoleXStart = stickXStart + consoleXWidth + 50;
@@ -124,11 +162,13 @@ function mousePressed() {
   }
 }
 
-function saveSettings(size, algo, coalesce, saveListOfOps) {
-  m.size = size;
-  m.policy = algo;
-  m.coalesce = coalesce;
-  m.saveListOfOps = saveListOfOps;
+function saveSettings() {
+  if (m) {
+    m.size = totalSize.value();
+    m.policy = policyDropdown.value();
+    m.coalesce = coalesceCheckbox.checked();
+    m.saveListOfOps = saveCurrentRun.checked();
+  }
 }
 
 function moveDomElements() {
@@ -142,12 +182,12 @@ function moveDomElements() {
   y += spacing;
   clearProcesses.position(20, y);
 
-  bankLabel.position(200, y - 45);
-  bankDropdown.position(300, y - 30);
-  bankCurrentRunButton.position(450, y - 30);
+  //   bankLabel.position(200, y - 45);
+  //   bankDropdown.position(300, y - 30);
+  //   bankCurrentRunButton.position(450, y - 30);
 
-  currentRunNameLabel.position(450, y - 80);
-  currentRunName.position(600, y - 65);
+  //   currentRunNameLabel.position(450, y - 80);
+  //   currentRunName.position(600, y - 65);
 
   currentRunLabel.position(200, y - 15);
   currentRunBox.position(300, y);
@@ -158,5 +198,16 @@ function moveDomElements() {
 
   y += spacing;
 
-  restartEverythingButton.position(20, y);
+  //   restartEverythingButton.position(20, y);
+}
+
+function parseCurrentRunBox() {
+  // todo: add error handeling
+  let run = currentRunBox.value();
+  let splitString = run.split(",");
+  for (let i = 0; i < splitString.length; i++) {
+    splitString[i] = splitString[i].trim();
+  }
+  return splitString;
+  //   currentRun = splitString;
 }
