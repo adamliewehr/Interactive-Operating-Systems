@@ -39,7 +39,7 @@ function setup() {
       m.saveListOfOps = saveCurrentRun.checked();
       memoryStick = new MemoryStick(50, 300, 100);
       freeList = new FreeList(50, 500, 100);
-      outputConsole = new Console(50, 700, width / 3);
+      outputConsole = new Console(50, 700, width / 2.8);
     } else {
       alert("Please enter a size for the memory space");
     }
@@ -76,7 +76,7 @@ function setup() {
     m = new Malloc(+totalSize.value(), policyDropdown.value(), coalesceCheckbox.checked());
 
     // m.clearMemorySpace();
-    reRenderSaveCurrentRunButton();
+    reRenderSaveCurrentRunButton(false);
   });
 
   stepThroughWithSavedRun = createButton("Use Current Run");
@@ -84,7 +84,7 @@ function setup() {
   stepThroughWithSavedRun.mousePressed(() => {
     m.listOfOps = parseCurrentRunBox(); // this will save what the user typed into the current run variable, assuming no errors
     m.useCurrentRun();
-    reRenderSaveCurrentRunButton();
+    reRenderSaveCurrentRunButton(false);
   });
 
   stepForwardButton = createButton("Step Forward");
@@ -117,6 +117,8 @@ function setup() {
     if (ret) {
       m = ret;
       m.useCurrentRun();
+      reRenderPolicyDropDown(m.policy);
+      reRenderCoalesceCheckbox(m.coalesce);
     }
   });
 
@@ -137,15 +139,6 @@ function setup() {
   currentRunName.position(-999, -999);
 
   examples();
-}
-
-function reRenderSaveCurrentRunButton() {
-  // setting the save current run to be false since we don't want to track
-  // the current run if we just want to use it
-  saveCurrentRun.remove();
-  saveCurrentRun = createCheckbox("Save Current Run?", false);
-  saveCurrentRun.position(400, 50);
-  saveCurrentRun.changed(saveSettings);
 }
 
 function draw() {
@@ -213,7 +206,6 @@ function saveSettings() {
     m.policy = policyDropdown.value();
     m.coalesce = coalesceCheckbox.checked();
     m.saveListOfOps = saveCurrentRun.checked();
-    // console.log("test");
   }
 }
 
@@ -243,8 +235,6 @@ function moveDomElements() {
   jumpToEndOfRunButton.position(420, y + 30);
 
   y += spacing;
-
-  //   restartEverythingButton.position(20, y);
 }
 
 function parseCurrentRunBox() {
@@ -289,4 +279,29 @@ function examples() {
       "example1",
     ),
   );
+}
+
+function reRenderSaveCurrentRunButton(checked) {
+  // setting the save current run to be false since we don't want to track
+  // the current run if we just want to use it
+  saveCurrentRun.remove();
+  saveCurrentRun = createCheckbox("Save Current Run?", checked);
+  saveCurrentRun.position(400, 50);
+  saveCurrentRun.changed(saveSettings);
+}
+
+function reRenderPolicyDropDown(policy) {
+  policyDropdown = createSelect();
+  policyDropdown.position(20, 50);
+  policyDropdown.option("FIRST");
+  policyDropdown.option("BEST");
+  policyDropdown.option("WORST");
+  policyDropdown.selected(policy);
+  policyDropdown.changed(saveSettings);
+}
+
+function reRenderCoalesceCheckbox(checked) {
+  coalesceCheckbox = createCheckbox("Coalesce?", checked);
+  coalesceCheckbox.position(300, 50);
+  coalesceCheckbox.changed(saveSettings);
 }
