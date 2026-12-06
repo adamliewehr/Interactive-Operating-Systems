@@ -1,5 +1,5 @@
 class Malloc {
-  constructor(size, policy, coalesce) {
+  constructor(size, policy, coalesce, listOfOps = null, name = null) {
     // size of space
     this.size = size;
 
@@ -20,12 +20,12 @@ class Malloc {
     // --------------
     // things for p5
 
-    this.listOfOps = [];
+    this.listOfOps = listOfOps ? listOfOps : [];
     this.saveListOfOps = false;
     this.virtualConsole = [];
     this.numOfBlocks = 0;
     this.currentStep = 0;
-    this.name = "";
+    this.name = name ? name : "";
     this.numOfProcesses = 0;
     this.processes = [];
   }

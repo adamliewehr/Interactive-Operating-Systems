@@ -1,7 +1,9 @@
 let m, memoryStick, freeList, outputConsole;
+let b;
 
 function setup() {
   createCanvas(windowWidth, windowHeight);
+  b = new Bank();
 
   let x = 20;
   algoLabel = createP("Algorithm ");
@@ -71,7 +73,9 @@ function setup() {
   clearProcesses = createButton("Clear Processes");
   clearProcesses.position(-999, -999);
   clearProcesses.mousePressed(() => {
-    m.clearMemorySpace();
+    m = new Malloc(+totalSize.value(), policyDropdown.value(), coalesceCheckbox.checked());
+
+    // m.clearMemorySpace();
     reRenderSaveCurrentRunButton();
   });
 
@@ -94,6 +98,45 @@ function setup() {
   jumpToEndOfRunButton.mousePressed(() => {
     m.jumpToEndOfRun();
   });
+
+  // -----------
+  // -----------
+  // -----------
+
+  bankLabel = createP("Saved Runs:");
+  bankLabel.position(-999, -999);
+  bankDropdown = createSelect();
+  bankDropdown.position(-999, -999);
+  bankDropdown.option("-- choose a run --");
+  bankDropdown.disable("-- choose an run --");
+  bankDropdown.selected("-- choose an run --");
+
+  // call this function when the item in the bankDropdown changes
+  bankDropdown.changed(() => {
+    let ret = b.loadRun(bankDropdown.value());
+    if (ret) {
+      m = ret;
+      m.useCurrentRun();
+    }
+  });
+
+  bankCurrentRunButton = createButton("Bank Current Run");
+  bankCurrentRunButton.position(-999, -999);
+  bankCurrentRunButton.mousePressed(() => {
+    if (currentRunName.value()) {
+      m.name = currentRunName.value();
+      b.deposit(m);
+    } else {
+      alert("please enter a name for your run");
+    }
+  });
+
+  currentRunNameLabel = createP("Current Run Name: ");
+  currentRunNameLabel.position(-999, -999);
+  currentRunName = createInput();
+  currentRunName.position(-999, -999);
+
+  examples();
 }
 
 function reRenderSaveCurrentRunButton() {
@@ -166,7 +209,7 @@ function mousePressed() {
 
 function saveSettings() {
   if (m) {
-    m.size = totalSize.value();
+    // m.size = totalSize.value();
     m.policy = policyDropdown.value();
     m.coalesce = coalesceCheckbox.checked();
     m.saveListOfOps = saveCurrentRun.checked();
@@ -185,12 +228,12 @@ function moveDomElements() {
   y += spacing;
   clearProcesses.position(20, y);
 
-  //   bankLabel.position(200, y - 45);
-  //   bankDropdown.position(300, y - 30);
-  //   bankCurrentRunButton.position(450, y - 30);
+  bankLabel.position(200, y - 45);
+  bankDropdown.position(300, y - 30);
+  bankCurrentRunButton.position(450, y - 30);
 
-  //   currentRunNameLabel.position(450, y - 80);
-  //   currentRunName.position(600, y - 65);
+  currentRunNameLabel.position(450, y - 80);
+  currentRunName.position(600, y - 65);
 
   currentRunLabel.position(200, y - 15);
   currentRunBox.position(300, y);
@@ -212,5 +255,38 @@ function parseCurrentRunBox() {
     splitString[i] = splitString[i].trim();
   }
   return splitString;
-  //   currentRun = splitString;
+}
+
+function examples() {
+  b.deposit(
+    new Malloc(
+      100,
+      "BEST",
+      true,
+      [
+        "+10",
+        "+10",
+        "+10",
+        "+10",
+        "-1",
+        "-2",
+        "+7",
+        "+7",
+        "+7",
+        "-5",
+        "-4",
+        "+5",
+        "+5",
+        "-7",
+        "-8",
+        "+10",
+        "+10",
+        "+10",
+        "+10",
+        "+10",
+        "+10",
+      ],
+      "example1",
+    ),
+  );
 }
