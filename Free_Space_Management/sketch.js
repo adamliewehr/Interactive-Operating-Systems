@@ -75,6 +75,7 @@ function setup() {
   clearProcesses.position(-999, -999);
   clearProcesses.mousePressed(() => {
     m = new Malloc(+totalSize.value(), policyDropdown.value(), coalesceCheckbox.checked());
+    m.updateCurrentRunBox([]);
 
     // m.clearMemorySpace();
     reRenderSaveCurrentRunButton(false);
