@@ -199,8 +199,14 @@ class Malloc {
   }
 
   addToMetricsConsole() {
+    let totalSize = 0;
+    for (const node of this.freelist) {
+      totalSize += node[1];
+    }
+    let avgSegmentSize = totalSize / this.freelist.length;
+
     metricsConsole.addToConsole(
-      `${this.name ? this.name : "No Name"}: Policy: ${this.policy}, Size: ${this.size}, Coalesce: ${this.coalesce}, # of blocks: ${this.numOfBlocks}, # of segments: ${this.freelist.length}`,
+      `${this.name ? this.name : "No Name"}: Policy: ${this.policy}, Size: ${this.size}, Coalesce: ${this.coalesce}, # of blocks: ${this.numOfBlocks}, # of segments: ${this.freelist.length}, Avg segment size: ${avgSegmentSize.toPrecision(3)}`,
     );
   }
 
