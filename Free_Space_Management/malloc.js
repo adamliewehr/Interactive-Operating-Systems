@@ -18,7 +18,6 @@ class Malloc {
     this.coalesce = coalesce;
 
     // --------------
-    // things for p5
 
     this.listOfOps = listOfOps ? listOfOps : [];
     this.saveListOfOps = false;
@@ -194,7 +193,15 @@ class Malloc {
       this.currentStep++;
     } else {
       this.virtualConsole.unshift(`${this.getTime()}: Reached end of saved run.`);
+
+      this.addToMetricsConsole();
     }
+  }
+
+  addToMetricsConsole() {
+    metricsConsole.addToConsole(
+      `${this.name ? this.name : "No Name"}: Policy: ${this.policy}, Size: ${this.size}, Coalesce: ${this.coalesce}, # of blocks: ${this.numOfBlocks}, # of segments: ${this.freelist.length}`,
+    );
   }
 
   jumpToEndOfRun() {
@@ -203,6 +210,7 @@ class Malloc {
     }
     // we need to do this again since the loop doesn't reach when calling stepforward
     this.virtualConsole.unshift(`${this.getTime()}: Reached end of saved run.`);
+    this.addToMetricsConsole();
   }
 
   updateCurrentRunBox(toSet) {

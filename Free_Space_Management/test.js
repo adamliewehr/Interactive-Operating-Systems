@@ -1,9 +1,10 @@
-let m, memoryStick, freeList, outputConsole;
+let m, memoryStick, freeList, outputConsole, metricsConsole;
 let b;
 
 function setup() {
   createCanvas(windowWidth, windowHeight);
   b = new Bank();
+  metricsConsole = new Console(width / 2.4, 700, width - width / 2.4 - 50);
 
   let x = 20;
   algoLabel = createP("Algorithm ");
@@ -148,6 +149,7 @@ function draw() {
     memoryStick.display(m);
     freeList.display(m);
     outputConsole.displayConsole(m);
+    metricsConsole.displayMetricsConsole();
 
     // for displaying end metrics
     if (m.virtualConsole.length != 0) {
