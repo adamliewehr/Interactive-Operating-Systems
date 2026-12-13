@@ -16,6 +16,7 @@ class process {
     this.height;
   }
   display(memoryStick, m) {
+    rectMode(CORNER);
     this.x = memoryStick.x + this.addr * (memoryStick.width / m.size);
     this.y = memoryStick.y;
     this.width = this.size * (memoryStick.width / m.size);
@@ -24,6 +25,9 @@ class process {
     stroke(0);
     strokeWeight(1);
     rect(this.x, this.y, this.width, this.height);
+    fill(0);
+    textAlign(CENTER, CENTER);
+    text(this.size, this.x + this.width / 2, this.y + this.height / 2);
   }
 
   checkForRollOver(xPos, yPos) {
