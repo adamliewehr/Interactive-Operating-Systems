@@ -19,6 +19,7 @@ class Console {
   displayConsole(m) {
     this.setConsole(m.virtualConsole);
     colorMode(RGB);
+    textAlign(LEFT, BOTTOM);
 
     fill(0);
     text("Console:", this.x, this.y - 20);
@@ -40,6 +41,7 @@ class Console {
   displayMetricsConsole() {
     colorMode(RGB);
     fill(0);
+    textAlign(LEFT, BOTTOM);
 
     text("Metrics Console:", this.x, this.y - 20);
     noFill();
